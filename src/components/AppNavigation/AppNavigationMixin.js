@@ -83,6 +83,11 @@ const AppNavigationMixin = {
               route: '/operations/kvm',
             },
             {
+              id: 'kvm1',
+              label: this.$t('appNavigation.kvm1'),
+              route: '/operations/kvm1',
+            },
+            {
               id: 'key-clear',
               label: this.$t('appNavigation.keyClear'),
               route: '/operations/key-clear',

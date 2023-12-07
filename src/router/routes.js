@@ -8,6 +8,8 @@ import Firmware from '@/views/Operations/Firmware';
 import Inventory from '@/views/HardwareStatus/Inventory';
 import Kvm from '@/views/Operations/Kvm';
 import KvmConsole from '@/views/Operations/Kvm/KvmConsole';
+import Kvm1 from '@/views/Operations/Kvm1';
+import Kvm1Console from '@/views/Operations/Kvm1/Kvm1Console';
 import Sessions from '../views/SecurityAndAccess/Sessions';
 import Ldap from '@/views/SecurityAndAccess/Ldap';
 import UserManagement from '@/views/SecurityAndAccess/UserManagement';
@@ -84,6 +86,14 @@ const routes = [
         component: KvmConsole,
         meta: {
           title: i18n.t('appPageTitle.kvm'),
+        },
+      },
+      {
+        path: 'kvm1',
+        name: 'kvm1-console',
+        component: Kvm1Console,
+        meta: {
+          title: i18n.t('appPageTitle.kvm1'),
         },
       },
     ],
@@ -221,6 +231,14 @@ const routes = [
         component: Kvm,
         meta: {
           title: i18n.t('appPageTitle.kvm'),
+        },
+      },
+      {
+        path: '/operations/kvm1',
+        name: 'kvm1',
+        component: Kvm1,
+        meta: {
+          title: i18n.t('appPageTitle.kvm1'),
         },
       },
       {

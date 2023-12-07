@@ -79,6 +79,11 @@ const AppNavigationMixin = {
               route: '/operations/kvm',
             },
             {
+              id: 'kvm1',
+              label: this.$t('appNavigation.kvm1'),
+              route: '/operations/kvm1',
+            },
+            {
               id: 'firmware',
               label: this.$t('appNavigation.firmware'),
               route: '/operations/firmware',

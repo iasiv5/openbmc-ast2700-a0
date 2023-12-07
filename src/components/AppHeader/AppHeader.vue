@@ -142,7 +142,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('authentication', ['consoleWindow']),
+    ...mapState('authentication', ['consoleWindow', 'consoleWindow1']),
     isNavTagPresent() {
       return this.assetTag || this.modelType || this.serialNumber;
     },
@@ -199,6 +199,9 @@ export default {
   watch: {
     consoleWindow() {
       if (this.consoleWindow === false) this.$eventBus.$consoleWindow.close();
+    },
+    consoleWindow1() {
+      if (this.consoleWindow1 === false) this.$eventBus.$consoleWindow1.close();
     },
     isAuthorized(value) {
       if (value === false) {

@@ -7,12 +7,14 @@ const AuthenticationStore = {
   namespaced: true,
   state: {
     consoleWindow: null,
+    consoleWindow1: null,
     authError: false,
     xsrfCookie: Cookies.get('XSRF-TOKEN'),
     isAuthenticatedCookie: Cookies.get('IsAuthenticated'),
   },
   getters: {
     consoleWindow: (state) => state.consoleWindow,
+    consoleWindow1: (state) => state.consoleWindow1,
     authError: (state) => state.authError,
     isLoggedIn: (state) => {
       return (
@@ -37,6 +39,7 @@ const AuthenticationStore = {
       state.isAuthenticatedCookie = undefined;
     },
     setConsoleWindow: (state, window) => (state.consoleWindow = window),
+    setConsoleWindow1: (state, window) => (state.consoleWindow1 = window),
   },
   actions: {
     login({ commit }, { username, password }) {
@@ -57,6 +60,7 @@ const AuthenticationStore = {
         .post('/logout', { data: [] })
         .then(() => {
           commit('setConsoleWindow', false);
+          commit('setConsoleWindow1', false);
           commit('logout');
         })
         .then(() => router.push('/login'))

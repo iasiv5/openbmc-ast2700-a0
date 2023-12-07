@@ -115,6 +115,7 @@
         "hardwareStatus": "Hardware status",
         "inventory": "@:appPageTitle.inventory",
         "kvm": "@:appPageTitle.kvm",
+        "kvm1": "@:appPageTitle.kvm1",
         "ldap": "@:appPageTitle.ldap",
         "logs": "Logs",
         "userManagement": "@:appPageTitle.userManagement",
@@ -145,6 +146,7 @@
         "firmware": "Firmware",
         "inventory": "Inventory and LEDs",
         "kvm": "KVM",
+        "kvm1": "KVM1",
         "ldap": "LDAP",
         "userManagement": "User management",
         "login": "Login",
@@ -490,6 +492,14 @@
         }
     },
     "pageKvm": {
+        "openNewTab": "Open in new tab",
+        "buttonCtrlAltDelete": "Send Ctrl+Alt+Delete",
+        "status": "Status",
+        "connected": "Connected",
+        "connecting": "Connecting",
+        "disconnected": "Disconnected"
+    },
+    "pageKvm1": {
         "openNewTab": "Open in new tab",
         "buttonCtrlAltDelete": "Send Ctrl+Alt+Delete",
         "status": "Status",
@@ -982,7 +992,8 @@
     },
     "pageVirtualMedia": {
         "configureConnection": "Configure Connection",
-        "defaultDeviceName": "Virtual media device",
+        "defaultDeviceName": "Host0 Virtual media device",
+        "defaultDeviceName1": "Host1 Virtual media device",
         "start": "Start",
         "stop": "Stop",
         "virtualMediaSubTitleFirst": "Load image from web browser",
@@ -1000,7 +1011,10 @@
             "serverRunning": "Server running",
             "serverConnectionEstablished": "Server connection established",
             "serverClosedSuccessfully": "Server closed successfully",
-            "serverClosedWithErrors": "Server closed with errors"
+            "serverClosedWithErrors": "Server closed with errors",
+            "serverRunning1": "Host1 Server running",
+            "serverClosedSuccessfully1": "Host1 Server closed successfully",
+            "serverClosedWithErrors1": "Host1 Server closed with errors"
         }
     },
     "countries": {
