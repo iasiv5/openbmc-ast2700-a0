@@ -113,6 +113,10 @@ module.exports = {
           `@/env/components/AppNavigation/${envName}.js`;
       }
     }
+    config.resolve.fallback = {
+      fs: false,
+      path: require.resolve('path-browserify'),
+    };
 
     if (process.env.NODE_ENV === 'production') {
       config.plugins.push(
@@ -121,6 +125,10 @@ module.exports = {
         }),
       );
     }
+
+    config.experiments = {
+      asyncWebAssembly: true,
+    };
 
     config.performance = {
       hints: 'warning',
