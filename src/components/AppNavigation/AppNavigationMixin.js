@@ -28,6 +28,12 @@ const AppNavigationMixin = {
     return {
       navigationItems: [
         {
+          id: 'ai-assistant',
+          label: this.$t('aiAssistant.pageTitle'),
+          route: '/ai-assistant',
+          icon: 'iconControl',
+        },
+        {
           id: 'overview',
           label: this.$t('appNavigation.overview'),
           route: '/',

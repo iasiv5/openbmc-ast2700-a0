@@ -1,3 +1,4 @@
+import AiAssistant from '@/views/AiAssistant/AiAssistant.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import ChangePassword from '@/views/ChangePassword';
 import ConsoleLayout from '@/layouts/ConsoleLayout.vue';
@@ -46,6 +47,14 @@ const routes = [
     path: '/login',
     component: LoginLayout,
     children: [
+      {
+        path: '/ai-assistant',
+        name: 'ai-assistant',
+        component: AiAssistant,
+        meta: {
+          title: i18n.t('aiAssistant.pageTitle'),
+        },
+      },
       {
         path: '',
         name: 'login',
