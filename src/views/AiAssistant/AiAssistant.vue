@@ -47,6 +47,107 @@
       </b-card-body>
     </b-card>
 
+    <!-- 模型连接 -->
+    <b-card no-body class="mb-3">
+      <b-card-header header-tag="header">{{
+        $t('aiAssistant.modelConnection')
+      }}</b-card-header>
+      <b-card-body>
+        <b-row>
+          <b-col md="6" class="mb-2">
+            <h6>
+              {{ $t('aiAssistant.glmTitle') }}
+              <b-badge
+                :variant="providerStatus.zhipu ? 'success' : 'secondary'"
+              >
+                {{
+                  providerStatus.zhipu
+                    ? $t('aiAssistant.activated')
+                    : $t('aiAssistant.notActivated')
+                }}
+              </b-badge>
+            </h6>
+            <b-input-group size="sm">
+              <b-form-input
+                v-model="zhipuKey"
+                type="password"
+                :placeholder="$t('aiAssistant.glmKeyPlaceholder')"
+              />
+              <b-input-group-append>
+                <b-button
+                  variant="primary"
+                  :disabled="!zhipuKey || activating"
+                  @click="activateZhipu"
+                >
+                  {{
+                    activating
+                      ? $t('aiAssistant.verifying')
+                      : $t('aiAssistant.activate')
+                  }}
+                </b-button>
+              </b-input-group-append>
+            </b-input-group>
+            <div
+              v-if="zhipuMsg"
+              :class="zhipuMsgOk ? 'text-success' : 'text-danger'"
+            >
+              {{ zhipuMsg }}
+            </div>
+          </b-col>
+          <b-col md="6" class="mb-2">
+            <h6>
+              {{ $t('aiAssistant.copilotTitle') }}
+              <b-badge
+                :variant="
+                  providerStatus['github-copilot'] ? 'success' : 'secondary'
+                "
+              >
+                {{
+                  providerStatus['github-copilot']
+                    ? $t('aiAssistant.activated')
+                    : $t('aiAssistant.notActivated')
+                }}
+              </b-badge>
+            </h6>
+            <div v-if="!providerStatus['github-copilot']">
+              <b-button
+                size="sm"
+                variant="primary"
+                :disabled="copilotBusy"
+                @click="startCopilotAuth"
+              >
+                {{ $t('aiAssistant.copilotStart') }}
+              </b-button>
+              <div v-if="copilot.code" class="mt-2">
+                {{ $t('aiAssistant.copilotOpen') }}
+                <a :href="copilot.url" target="_blank" rel="noopener">{{
+                  copilot.url
+                }}</a>
+                <br />
+                {{ $t('aiAssistant.copilotCode') }}
+                <code class="copilot-code">{{ copilot.code }}</code>
+              </div>
+              <div v-if="copilotBusy" class="text-secondary">
+                {{ $t('aiAssistant.copilotWaiting') }}
+              </div>
+            </div>
+            <div v-else>
+              <b-button
+                size="sm"
+                variant="outline-danger"
+                @click="logoutCopilot"
+              >
+                {{ $t('aiAssistant.copilotLogout') }}
+              </b-button>
+            </div>
+            <div v-if="copilot.error" class="text-danger">
+              {{ copilot.error }}
+            </div>
+          </b-col>
+        </b-row>
+      </b-card-body>
+    </b-card>
+
     <!-- 消息区 -->
     <div ref="messages" class="messages mb-3">
       <div v-for="(msg, i) in messages" :key="i" :class="['msg', msg.role]">
@@ -108,12 +209,127 @@ export default {
       testing: false,
       healthText: this.$t('aiAssistant.statusUnknown'),
       healthClass: 'status-unknown',
+      zhipuKey: '',
+      zhipuMsg: '',
+      zhipuMsgOk: false,
+      activating: false,
+      providerStatus: { zhipu: false, 'github-copilot': false },
+      copilot: { phase: 'idle', code: '', url: '', error: '' },
+      copilotBusy: false,
+      copilotPollTimer: null,
     };
+  },
+  mounted() {
+    this.loadProviderStatus();
+  },
+  beforeDestroy() {
+    if (this.copilotPollTimer) clearTimeout(this.copilotPollTimer);
   },
   methods: {
     saveConfig() {
       localStorage.setItem('bmc-agent-url', this.agentUrl);
       localStorage.setItem('bmc-agent-token', this.token);
+    },
+    async loadProviderStatus() {
+      try {
+        const r = await fetch(`${this.agentUrl}/provider/status`, {
+          headers: { authorization: `Bearer ${this.token}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (r.ok) this.providerStatus = await r.json();
+      } catch {
+        /* 连接未就绪时静默 */
+      }
+    },
+    async activateZhipu() {
+      this.activating = true;
+      this.zhipuMsg = '';
+      try {
+        const r = await fetch(`${this.agentUrl}/provider/zhipu`, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${this.token}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ apiKey: this.zhipuKey }),
+          signal: AbortSignal.timeout(30000),
+        });
+        const j = await r.json();
+        if (j.smoke?.ok) {
+          this.zhipuMsg = this.$t('aiAssistant.glmActivated');
+          this.zhipuMsgOk = true;
+          this.zhipuKey = '';
+        } else if (j.smoke?.httpStatus === 401) {
+          this.zhipuMsg = this.$t('aiAssistant.glmKeyInvalid');
+          this.zhipuMsgOk = false;
+        } else {
+          this.zhipuMsg = `${this.$t('aiAssistant.glmInjectedButUnverified')} ${j.smoke?.httpStatus ?? j.smoke?.error ?? ''}`;
+          this.zhipuMsgOk = false;
+        }
+      } catch (e) {
+        this.zhipuMsg = `${this.$t('aiAssistant.statusFail')} ${e.message}`;
+        this.zhipuMsgOk = false;
+      } finally {
+        this.activating = false;
+        await this.loadProviderStatus();
+      }
+    },
+    async startCopilotAuth() {
+      this.copilotBusy = true;
+      this.copilot = { phase: 'idle', code: '', url: '', error: '' };
+      try {
+        const r = await fetch(`${this.agentUrl}/auth/copilot/start`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${this.token}` },
+          signal: AbortSignal.timeout(15000),
+        });
+        const j = await r.json();
+        if (j.error === 'already-configured') {
+          await this.loadProviderStatus();
+          return;
+        }
+        this.pollCopilotState();
+      } catch (e) {
+        this.copilot = { phase: 'failed', code: '', url: '', error: e.message };
+        this.copilotBusy = false;
+      }
+    },
+    async pollCopilotState() {
+      try {
+        const r = await fetch(`${this.agentUrl}/auth/copilot/state`, {
+          headers: { authorization: `Bearer ${this.token}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const st = await r.json();
+        this.copilot.code = st.code || '';
+        this.copilot.url = st.url || '';
+        this.copilot.error = st.error || '';
+        if (st.status === 'authorized') {
+          this.copilot.phase = 'authorized';
+          this.copilotBusy = false;
+          await this.loadProviderStatus();
+          return;
+        }
+        if (st.status === 'failed') {
+          this.copilot.phase = 'failed';
+          this.copilotBusy = false;
+          return;
+        }
+        if (st.status === 'idle') {
+          this.copilotBusy = false;
+          return;
+        }
+        this.copilotPollTimer = setTimeout(() => this.pollCopilotState(), 1500);
+      } catch {
+        this.copilotPollTimer = setTimeout(() => this.pollCopilotState(), 3000);
+      }
+    },
+    async logoutCopilot() {
+      await fetch(`${this.agentUrl}/auth/copilot/logout`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${this.token}` },
+      });
+      await this.loadProviderStatus();
     },
     async testConnection() {
       this.saveConfig();
@@ -283,5 +499,12 @@ export default {
 .empty-hint {
   text-align: center;
   padding: 2rem 0;
+}
+.copilot-code {
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  padding: 0.1rem 0.4rem;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
 }
 </style>

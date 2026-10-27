@@ -1294,6 +1294,22 @@
     "emptyHint": "发送第一条指令开始。例如：读取最近 100 行 journal，找出错误行",
     "inputPlaceholder": "给 agent 下指令…",
     "send": "发送",
-    "thinking": "思考中…"
+    "thinking": "思考中…",
+    "modelConnection": "模型连接",
+    "glmTitle": "智谱 GLM（Coding Plan）",
+    "glmKeyPlaceholder": "粘贴智谱 API Key",
+    "activate": "激活",
+    "verifying": "验证中…",
+    "activated": "已激活",
+    "notActivated": "未激活",
+    "glmActivated": "Key 已验证并激活",
+    "glmKeyInvalid": "Key 无效（服务端验证返回 401）",
+    "glmInjectedButUnverified": "Key 已注入（服务端验证未通过：",
+    "copilotTitle": "GitHub Copilot（设备码授权）",
+    "copilotStart": "开始设备授权",
+    "copilotOpen": "在浏览器打开并输入代码：",
+    "copilotCode": "代码：",
+    "copilotWaiting": "等待授权完成…（授权后自动检测）",
+    "copilotLogout": "退出 Copilot 授权"
   }
 }
