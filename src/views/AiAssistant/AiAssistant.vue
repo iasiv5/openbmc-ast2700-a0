@@ -26,13 +26,6 @@
                 class="mb-2"
                 @change="saveConfig"
               />
-              <label class="mb-1">{{ $t('aiAssistant.token') }}</label>
-              <b-form-input
-                v-model="token"
-                type="password"
-                class="mb-2"
-                @change="saveConfig"
-              />
               <div :class="healthClass">
                 {{ healthText }}
                 <b-button
@@ -274,14 +267,13 @@ export default {
       agentUrl:
         localStorage.getItem('bmc-agent-url') ||
         `https://${location.hostname}:3000`,
-      token: localStorage.getItem('bmc-agent-token') || '',
       messages: [],
       inputText: '',
       busy: false,
       testing: false,
       healthText: this.$t('aiAssistant.statusUnknown'),
       healthClass: 'status-unknown',
-      configOpen: !localStorage.getItem('bmc-agent-token'),
+      configOpen: false,
       zhipuKey: '',
       zhipuMsg: '',
       zhipuMsgOk: false,
@@ -293,6 +285,7 @@ export default {
       catalog: { zhipu: [], 'github-copilot': [] },
       selectedProvider: 'zhipu',
       selectedModel: '',
+      dbg: { vw: 0, vh: 0, wrapW: 0 },
     };
   },
   computed: {
@@ -323,6 +316,11 @@ export default {
   mounted() {
     this.loadProviderStatus();
     this.loadModels();
+    this.$nextTick(() => {
+      this.dbg.vw = window.innerWidth;
+      this.dbg.vh = window.innerHeight;
+      this.dbg.wrapW = this.$el ? this.$el.getBoundingClientRect().width : 0;
+    });
   },
   beforeDestroy() {
     if (this.copilotPollTimer) clearTimeout(this.copilotPollTimer);
@@ -330,10 +328,10 @@ export default {
   methods: {
     saveConfig() {
       localStorage.setItem('bmc-agent-url', this.agentUrl);
-      localStorage.setItem('bmc-agent-token', this.token);
     },
     authHeaders() {
-      return { authorization: `Bearer ${this.token}` };
+      // bmcweb 会话 cookie（SESSION/XSRF）同源自动携带；后端本地校验 = WebUI 登录即 AI 权限
+      return {};
     },
     async loadModels() {
       this.saveConfig();
@@ -565,9 +563,10 @@ export default {
 
 <style scoped>
 .ai-wrap {
-  width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 .top-row {
   display: flex;
