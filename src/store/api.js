@@ -30,9 +30,16 @@ api.interceptors.response.use(undefined, (error) => {
   // TODO: Provide user with a notification and way to keep system active
   if (response.status == 401) {
     if (response.config.url != '/login') {
-      window.location = '/login';
       // Commit logout to remove XSRF-TOKEN cookie
       store.commit('authentication/logout');
+      // 反代子路径兼容：部署在 /bmc/ 等前缀下时，裸 /login 会落到反代域的其它应用
+      // （ob-harness.online 的 /login 属 DSH）——跳转必须带部署前缀
+      const seg = window.location.pathname.split('/').filter(Boolean)[0];
+      const base =
+        seg && window.location.pathname.startsWith('/' + seg + '/')
+          ? '/' + seg + '/'
+          : '/';
+      window.location = base + '#/login';
     }
   }
 
