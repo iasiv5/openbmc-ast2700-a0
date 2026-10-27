@@ -164,7 +164,8 @@
     "certificates": "Certificates",
     "snmpAlerts": "SNMP Alerts",
     "virtualMedia": "Virtual media",
-    "keyClear": "Key clear"
+    "keyClear": "Key clear",
+    "aiAssistant": "AI 助手"
   },
   "pageChangePassword": {
     "changePassword": "Change password",
@@ -1310,6 +1311,13 @@
     "copilotOpen": "在浏览器打开并输入代码：",
     "copilotCode": "代码：",
     "copilotWaiting": "等待授权完成…（授权后自动检测）",
-    "copilotLogout": "退出 Copilot 授权"
+    "copilotLogout": "退出 Copilot 授权",
+    "copilotContacting": "联系 GitHub 中…",
+    "providersReady": "Provider 可用",
+    "noProvider": "未激活任何 Provider",
+    "clearChat": "清空对话",
+    "heroTitle": "AI 助手",
+    "heroSub": "与运行在 BMC 上的 agent 对话：分析日志、执行诊断、处理文件",
+    "settings": "设置"
   }
 }
