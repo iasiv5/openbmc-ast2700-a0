@@ -1318,6 +1318,8 @@
     "clearChat": "清空对话",
     "heroTitle": "AI 助手",
     "heroSub": "与运行在 BMC 上的 agent 对话：分析日志、执行诊断、处理文件",
-    "settings": "设置"
+    "settings": "设置",
+    "relogin": "重新登录",
+    "sessionExpiredMsg": "WebUI 会话已失效（401）——请重新登录后再激活"
   }
 }

@@ -20,6 +20,17 @@
       </b-button>
     </div>
 
+    <!-- WebUI 会话过期提示 -->
+    <div v-if="webuiSessionExpired" class="session-banner">
+      <span
+        >WebUI 会话已失效（可能是 BMC 重启导致）——请重新登录 BMC WebUI
+        后继续使用 AI 助手</span
+      >
+      <b-button size="sm" variant="primary" @click="goLogin">{{
+        $t('aiAssistant.relogin')
+      }}</b-button>
+    </div>
+
     <!-- 设置折叠区：连接 + 模型连接 -->
     <b-collapse v-model="configOpen" class="mb-3">
       <b-row>
@@ -293,7 +304,7 @@ export default {
       catalog: { zhipu: [], 'github-copilot': [] },
       selectedProvider: 'zhipu',
       selectedModel: '',
-      dbg: { vw: 0, vh: 0, dpr: 1, bodyW: 0, pcW: 0, wrapW: 0, matched: '' },
+      webuiSessionExpired: false,
     };
   },
   computed: {
@@ -355,6 +366,9 @@ export default {
       // bmcweb 会话 cookie（SESSION/XSRF）同源自动携带；后端本地校验 = WebUI 登录即 AI 权限
       return {};
     },
+    goLogin() {
+      window.location.hash = '#/login';
+    },
     async loadModels() {
       this.saveConfig();
       try {
@@ -379,7 +393,14 @@ export default {
           headers: this.authHeaders(),
           signal: AbortSignal.timeout(8000),
         });
-        if (r.ok) this.providerStatus = await r.json();
+        if (r.status === 401) {
+          this.webuiSessionExpired = true;
+          return;
+        }
+        if (r.ok) {
+          this.webuiSessionExpired = false;
+          this.providerStatus = await r.json();
+        }
       } catch {
         /* 连接未就绪时静默 */
       }
@@ -584,18 +605,16 @@ export default {
 </script>
 
 <style scoped>
-.layout-debug {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 3000;
+.session-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: #ffd54f;
   color: #222;
-  font-size: 12px;
-  font-family: monospace;
-  padding: 3px 8px;
-  border-bottom: 1px solid #999;
+  font-size: 0.88rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
 }
 .ai-wrap {
   width: 100% !important;
