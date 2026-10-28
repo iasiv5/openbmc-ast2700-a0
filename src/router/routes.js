@@ -48,14 +48,6 @@ const routes = [
     component: LoginLayout,
     children: [
       {
-        path: '/ai-assistant',
-        name: 'ai-assistant',
-        component: AiAssistant,
-        meta: {
-          title: i18n.t('aiAssistant.pageTitle'),
-        },
-      },
-      {
         path: '',
         name: 'login',
         component: Login,
@@ -114,6 +106,14 @@ const routes = [
     },
     component: AppLayout,
     children: [
+      {
+        path: '/ai-assistant',
+        name: 'ai-assistant',
+        component: AiAssistant,
+        meta: {
+          title: i18n.t('aiAssistant.pageTitle'),
+        },
+      },
       {
         path: '',
         name: 'overview',

@@ -1,5 +1,13 @@
 <template>
   <div class="ai-wrap">
+    <!-- 临时诊断条（布局定位用，定位后移除） -->
+    <div class="layout-debug">
+      [layout-debug] viewport={{ dbg.vw }}x{{ dbg.vh }} dpr={{ dbg.dpr }} |
+      body={{ dbg.bodyW }} | pageContainer={{ dbg.pcW }} | aiWrap={{
+        dbg.wrapW
+      }}
+      | {{ dbg.matched }}
+    </div>
     <!-- 顶部工具行：标题由 PageTitle 承担（appPageTitle.aiAssistant），右侧仅「设置」 -->
     <div class="top-row">
       <span></span>
@@ -285,7 +293,7 @@ export default {
       catalog: { zhipu: [], 'github-copilot': [] },
       selectedProvider: 'zhipu',
       selectedModel: '',
-      dbg: { vw: 0, vh: 0, wrapW: 0 },
+      dbg: { vw: 0, vh: 0, dpr: 1, bodyW: 0, pcW: 0, wrapW: 0, matched: '' },
     };
   },
   computed: {
@@ -319,7 +327,21 @@ export default {
     this.$nextTick(() => {
       this.dbg.vw = window.innerWidth;
       this.dbg.vh = window.innerHeight;
-      this.dbg.wrapW = this.$el ? this.$el.getBoundingClientRect().width : 0;
+      this.dbg.dpr = window.devicePixelRatio;
+      this.dbg.bodyW = document.body.getBoundingClientRect().width;
+      const pc = document.querySelector('.page-container');
+      this.dbg.pcW = pc ? Math.round(pc.getBoundingClientRect().width) : -1;
+      this.dbg.wrapW = this.$el
+        ? Math.round(this.$el.getBoundingClientRect().width)
+        : 0;
+      const bps = [
+        [1200, 'xl'],
+        [992, 'lg'],
+        [768, 'md'],
+        [576, 'sm'],
+        [0, 'xs'],
+      ];
+      this.dbg.matched = (bps.find(([w]) => this.dbg.vw >= w) || [0, '?'])[1];
     });
   },
   beforeDestroy() {
@@ -562,6 +584,19 @@ export default {
 </script>
 
 <style scoped>
+.layout-debug {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3000;
+  background: #ffd54f;
+  color: #222;
+  font-size: 12px;
+  font-family: monospace;
+  padding: 3px 8px;
+  border-bottom: 1px solid #999;
+}
 .ai-wrap {
   width: 100% !important;
   max-width: 1100px !important;
