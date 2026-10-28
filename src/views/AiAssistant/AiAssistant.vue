@@ -26,33 +26,7 @@
     <!-- 设置折叠区：连接 + 模型连接 -->
     <b-collapse v-model="configOpen" class="mb-3">
       <b-row>
-        <b-col md="6">
-          <b-card no-body class="h-100">
-            <b-card-header>{{ $t('aiAssistant.connection') }}</b-card-header>
-            <b-card-body>
-              <label class="mb-1">{{ $t('aiAssistant.agentUrl') }}</label>
-              <b-form-input
-                v-model="agentUrl"
-                placeholder="https://ob-harness.online/agent"
-                class="mb-2"
-                @change="saveConfig"
-              />
-              <div :class="healthClass">
-                {{ healthText }}
-                <b-button
-                  size="sm"
-                  variant="secondary"
-                  class="ml-2"
-                  :disabled="testing"
-                  @click="testConnection"
-                >
-                  {{ $t('aiAssistant.testConnection') }}
-                </b-button>
-              </div>
-            </b-card-body>
-          </b-card>
-        </b-col>
-        <b-col md="6">
+        <b-col cols="12">
           <b-card no-body class="h-100">
             <b-card-header>{{
               $t('aiAssistant.modelConnection')
@@ -275,9 +249,8 @@ export default {
   name: 'AiAssistant',
   data() {
     return {
-      agentUrl:
-        localStorage.getItem('bmc-agent-url') ||
-        `https://${location.hostname}:3000`,
+      // 同源部署：固定相对路径（nginx /agent/ 反代 → BMC:3000），无用户可配置项
+      agentUrl: '/agent',
       messages: [],
       inputText: '',
       busy: false,
@@ -333,7 +306,7 @@ export default {
   },
   methods: {
     saveConfig() {
-      localStorage.setItem('bmc-agent-url', this.agentUrl);
+      localStorage.removeItem('bmc-agent-url'); // 旧地址键清理（历史遗留）
     },
     authHeaders() {
       // bmcweb 会话 cookie（SESSION/XSRF）同源自动携带；后端本地校验 = WebUI 登录即 AI 权限
