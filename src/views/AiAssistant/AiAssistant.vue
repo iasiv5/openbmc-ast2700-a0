@@ -12,15 +12,19 @@
       </b-button>
     </div>
 
-    <!-- WebUI 会话过期提示 -->
+    <!-- WebUI 会话过期提示：按钮放文字之前（banner 左端），避开右侧 toast 堆栈遮挡 -->
     <div v-if="webuiSessionExpired" class="session-banner">
+      <b-button
+        size="sm"
+        variant="primary"
+        class="flex-shrink-0"
+        @click="goLogin"
+        >{{ $t('aiAssistant.relogin') }}</b-button
+      >
       <span
         >WebUI 会话已失效（可能是 BMC 重启导致）——请重新登录 BMC WebUI
         后继续使用 AI 助手</span
       >
-      <b-button size="sm" variant="primary" @click="goLogin">{{
-        $t('aiAssistant.relogin')
-      }}</b-button>
     </div>
 
     <!-- 设置折叠区：连接 + 模型连接 -->
@@ -554,7 +558,7 @@ export default {
 .session-banner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
   background: #ffd54f;
   color: #222;
   font-size: 0.88rem;
