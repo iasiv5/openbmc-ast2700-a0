@@ -141,7 +141,7 @@
           class="composer-input"
           rows="3"
           :placeholder="$t('aiAssistant.inputPlaceholder')"
-          :disabled="busy"
+          :disabled="busy || webuiSessionExpired"
           @keydown.enter.exact.prevent="send"
         ></textarea>
         <div class="composer-bar">
@@ -168,7 +168,7 @@
             variant="primary"
             size="sm"
             class="send-btn"
-            :disabled="busy || !inputText"
+            :disabled="busy || !inputText || webuiSessionExpired"
             @click="send"
           >
             {{ busy ? $t('aiAssistant.thinking') : $t('aiAssistant.send') }}
@@ -208,7 +208,7 @@
           class="composer-input"
           rows="2"
           :placeholder="$t('aiAssistant.inputPlaceholder')"
-          :disabled="busy"
+          :disabled="busy || webuiSessionExpired"
           @keydown.enter.exact.prevent="send"
         ></textarea>
         <div class="composer-bar">
@@ -237,7 +237,7 @@
             variant="primary"
             size="sm"
             class="send-btn"
-            :disabled="busy || !inputText"
+            :disabled="busy || !inputText || webuiSessionExpired"
             @click="send"
           >
             {{ busy ? $t('aiAssistant.thinking') : $t('aiAssistant.send') }}
@@ -465,7 +465,7 @@ export default {
     },
     async send() {
       const message = this.inputText.trim();
-      if (!message || this.busy) return;
+      if (!message || this.busy || this.webuiSessionExpired) return;
       this.saveConfig();
       this.inputText = '';
       this.busy = true;
