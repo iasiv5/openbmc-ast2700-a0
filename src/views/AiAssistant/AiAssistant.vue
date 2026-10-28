@@ -1,13 +1,5 @@
 <template>
   <div class="ai-wrap">
-    <!-- 临时诊断条（布局定位用，定位后移除） -->
-    <div class="layout-debug">
-      [layout-debug] viewport={{ dbg.vw }}x{{ dbg.vh }} dpr={{ dbg.dpr }} |
-      body={{ dbg.bodyW }} | pageContainer={{ dbg.pcW }} | aiWrap={{
-        dbg.wrapW
-      }}
-      | {{ dbg.matched }}
-    </div>
     <!-- 顶部工具行：标题由 PageTitle 承担（appPageTitle.aiAssistant），右侧仅「设置」 -->
     <div class="top-row">
       <span></span>
@@ -335,25 +327,6 @@ export default {
   mounted() {
     this.loadProviderStatus();
     this.loadModels();
-    this.$nextTick(() => {
-      this.dbg.vw = window.innerWidth;
-      this.dbg.vh = window.innerHeight;
-      this.dbg.dpr = window.devicePixelRatio;
-      this.dbg.bodyW = document.body.getBoundingClientRect().width;
-      const pc = document.querySelector('.page-container');
-      this.dbg.pcW = pc ? Math.round(pc.getBoundingClientRect().width) : -1;
-      this.dbg.wrapW = this.$el
-        ? Math.round(this.$el.getBoundingClientRect().width)
-        : 0;
-      const bps = [
-        [1200, 'xl'],
-        [992, 'lg'],
-        [768, 'md'],
-        [576, 'sm'],
-        [0, 'xs'],
-      ];
-      this.dbg.matched = (bps.find(([w]) => this.dbg.vw >= w) || [0, '?'])[1];
-    });
   },
   beforeDestroy() {
     if (this.copilotPollTimer) clearTimeout(this.copilotPollTimer);
