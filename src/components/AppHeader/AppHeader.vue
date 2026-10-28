@@ -139,6 +139,9 @@ export default {
     return {
       isNavigationOpen: false,
       altLogo: process.env.VUE_APP_COMPANY_NAME || 'Built on OpenBMC',
+      // Unauthorized toast 节流：BMC 重启后轮询持续 403 时，每次翻转都会
+      // 弹一个 toast 并在右侧无限堆叠、遮挡内容；30s 内只提示一次
+      lastUnauthorizedToastAt: 0,
     };
   },
   computed: {
@@ -205,6 +208,9 @@ export default {
     },
     isAuthorized(value) {
       if (value === false) {
+        const now = Date.now();
+        if (now - this.lastUnauthorizedToastAt < 30000) return;
+        this.lastUnauthorizedToastAt = now;
         this.errorToast(this.$t('global.toast.unAuthDescription'), {
           title: this.$t('global.toast.unAuthTitle'),
         });
