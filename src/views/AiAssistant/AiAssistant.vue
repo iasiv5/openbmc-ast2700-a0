@@ -1,67 +1,54 @@
 <template>
   <div class="ai-console">
-    <!-- 顶部紧凑工作栏 -->
+    <!-- 顶部紧凑工作栏：左为当前模型状态，右为统一工作区操作 -->
     <header class="ai-topbar">
-      <div class="topbar-left">
-        <b-button
-          size="sm"
-          variant="outline-secondary"
-          class="action-btn"
-          @click="openHistory"
-        >
-          <icon-chat class="btn-icon" />
-          <span>{{ $t('aiAssistant.historyBtn') }}</span>
-          <span class="count-chip">{{ sessions.length }}</span>
-        </b-button>
-        <button
-          type="button"
-          class="status-pill"
-          :title="$t('aiAssistant.providersBtn')"
-          @click="openDrawer"
-        >
-          <span
-            class="status-dot"
-            :class="hasConfiguredProvider ? 'is-ready' : 'is-idle'"
-          ></span>
-          <span class="status-pill-label">{{ activeSummary }}</span>
-          <icon-chevron-right class="status-pill-chevron" />
-        </button>
-      </div>
+      <button
+        type="button"
+        class="status-pill"
+        :title="$t('aiAssistant.providersBtn')"
+        @click="openDrawer"
+      >
+        <span
+          class="status-dot"
+          :class="hasConfiguredProvider ? 'is-ready' : 'is-idle'"
+        ></span>
+        <span class="status-pill-label">{{ activeSummary }}</span>
+        <icon-chevron-right class="status-pill-chevron" />
+      </button>
 
       <div class="topbar-actions">
-        <b-button
+        <button
           v-if="messages.length > 0"
-          size="sm"
-          variant="outline-secondary"
-          class="action-btn"
+          type="button"
+          class="topbar-btn"
           :disabled="busy"
           @click="startNewChat"
         >
           <icon-reset class="btn-icon" />
           <span>{{ $t('aiAssistant.newChat') }}</span>
-        </b-button>
-        <b-button
-          size="sm"
-          variant="outline-secondary"
-          class="action-btn"
-          @click="openDrawer"
-        >
+        </button>
+        <button type="button" class="topbar-btn" @click="openHistory">
+          <icon-chat class="btn-icon" />
+          <span>{{ $t('aiAssistant.historyBtn') }}</span>
+          <span class="count-chip">{{ sessions.length }}</span>
+        </button>
+        <button type="button" class="topbar-btn" @click="openDrawer">
           <icon-settings class="btn-icon" />
           <span>{{ $t('aiAssistant.providersBtn') }}</span>
           <span class="count-chip"
             >{{ configuredCount }}/{{ providers.length || 12 }}</span
           >
-        </b-button>
+        </button>
       </div>
     </header>
 
-    <!-- 左侧滑出抽屉：浏览器本地历史会话（最多 50 条，不落盘 BMC） -->
+    <!-- 右侧滑出抽屉：浏览器本地历史会话（与模型配置抽屉统一从右侧滑出、互斥展开） -->
     <b-sidebar
       v-model="historyOpen"
-      left
+      right
       shadow
       backdrop
-      width="320px"
+      width="340px"
       bg-variant="white"
       text-variant="dark"
       :title="$t('aiAssistant.historyDrawerTitle')"
@@ -821,6 +808,7 @@ export default {
       window.location.hash = '#/login';
     },
     openHistory() {
+      this.drawerOpen = false;
       this.confirmClearAll = false;
       this.historyOpen = true;
     },
@@ -913,6 +901,7 @@ export default {
       return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     },
     openDrawer() {
+      this.historyOpen = false;
       this.drawerOpen = true;
       if (!this.editingId && this.providers.length > 0) {
         const target =
@@ -1203,6 +1192,14 @@ export default {
         assistant.text += `\n[连接错误] ${e.message}`;
       } finally {
         assistant.streaming = false;
+        if (Array.isArray(assistant.tools)) {
+          for (const t of assistant.tools) {
+            if (!t.done) {
+              t.done = true;
+              if (t.durationMs == null) t.durationMs = 0;
+            }
+          }
+        }
         this.busy = false;
         const target = this.sessions.find((s) => s.id === this.activeSessionId);
         if (target) {
@@ -1231,17 +1228,26 @@ export default {
         assistant.text = data.content;
       } else if (event === 'tool') {
         assistant.tools.push({
+          toolCallId: data.toolCallId || '',
           tool: data.tool,
           args: data.args,
           summary: summarizeToolArgs(data.tool, data.args),
           isError: false,
           durationMs: null,
+          done: false,
         });
       } else if (event === 'tool_result') {
-        const last = assistant.tools[assistant.tools.length - 1];
-        if (last) {
-          last.durationMs = data.durationMs;
-          last.isError = Boolean(data.isError);
+        const target =
+          (data.toolCallId &&
+            assistant.tools.find((t) => t.toolCallId === data.toolCallId)) ||
+          assistant.tools.find((t) => !t.done && t.tool === data.tool) ||
+          assistant.tools.find((t) => !t.done) ||
+          assistant.tools[assistant.tools.length - 1];
+        if (target) {
+          target.done = true;
+          target.durationMs =
+            typeof data.durationMs === 'number' ? data.durationMs : 0;
+          target.isError = Boolean(data.isError);
         }
       } else if (event === 'error') {
         assistant.isError = true;
@@ -1663,14 +1669,42 @@ $warn-border: #efc100;
 
 .topbar-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-.action-btn {
+.topbar-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.38rem;
+  height: 32px;
+  padding: 0 0.65rem;
+  border: 1px solid $border-strong;
+  border-radius: 6px;
+  background: $surface;
+  color: $ink-primary;
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: $accent;
+    background: $surface-subtle;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .btn-icon {
