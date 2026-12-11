@@ -86,56 +86,51 @@
           </div>
         </div>
 
-        <div class="history-toolbar">
-          <b-button
-            size="sm"
-            variant="primary"
-            class="action-btn"
+        <div class="history-actions">
+          <button
+            type="button"
+            class="new-chat-btn"
             :disabled="busy"
             @click="startNewChatFromDrawer"
           >
             <icon-add class="btn-icon" />
             <span>{{ $t('aiAssistant.newChat') }}</span>
-          </b-button>
-          <b-button
-            size="sm"
-            variant="outline-secondary"
-            class="action-btn"
-            :disabled="sessions.length === 0"
-            @click="exportAllSessions"
-          >
-            <icon-download class="btn-icon" />
-            <span>{{ $t('aiAssistant.historyExportAll') }}</span>
-          </b-button>
-          <template v-if="sessions.length > 0">
-            <b-button
+          </button>
+
+          <div v-if="sessions.length > 0" class="history-util-row">
+            <button type="button" class="util-link" @click="exportAllSessions">
+              <icon-download class="btn-icon" />
+              <span>{{ $t('aiAssistant.historyExportAll') }}</span>
+            </button>
+
+            <button
               v-if="!confirmClearAll"
-              size="sm"
-              variant="outline-danger"
-              class="ml-auto"
+              type="button"
+              class="util-link is-danger"
               :disabled="busy"
               @click="confirmClearAll = true"
             >
-              {{ $t('aiAssistant.historyClearAll') }}
-            </b-button>
-            <div v-else class="clear-confirm-group ml-auto">
-              <b-button
-                size="sm"
-                variant="danger"
+              <icon-trash class="btn-icon" />
+              <span>{{ $t('aiAssistant.historyClearAll') }}</span>
+            </button>
+            <div v-else class="clear-confirm-group">
+              <button
+                type="button"
+                class="confirm-pill is-danger"
                 :disabled="busy"
                 @click="clearAllSessions"
               >
                 {{ $t('aiAssistant.historyClearConfirm') }}
-              </b-button>
-              <b-button
-                size="sm"
-                variant="outline-secondary"
+              </button>
+              <button
+                type="button"
+                class="confirm-pill"
                 @click="confirmClearAll = false"
               >
                 {{ $t('aiAssistant.historyCancel') }}
-              </b-button>
+              </button>
             </div>
-          </template>
+          </div>
         </div>
 
         <div v-if="sessions.length === 0" class="history-empty">
@@ -1366,17 +1361,126 @@ $warn-border: #efc100;
   color: $ink-primary;
 }
 
-.history-toolbar {
+.history-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.new-chat-btn {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
+  width: 100%;
+  height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid $accent;
+  border-radius: 6px;
+  background: $accent;
+  color: $surface;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover:not(:disabled) {
+    background: #1f4fd4;
+    border-color: #1f4fd4;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.history-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.1rem 0.15rem 0.25rem;
+  border-bottom: 1px solid $border-subtle;
+}
+
+.util-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: $ink-secondary;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: $surface-subtle;
+    color: $ink-primary;
+  }
+
+  &.is-danger:hover:not(:disabled) {
+    background: rgba(218, 20, 22, 0.08);
+    color: $err;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 }
 
 .clear-confirm-group {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+.confirm-pill {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid $border-strong;
+  border-radius: 5px;
+  background: $surface;
+  color: $ink-primary;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: $surface-subtle;
+  }
+
+  &.is-danger {
+    border-color: $err;
+    background: $err;
+    color: $surface;
+
+    &:hover:not(:disabled) {
+      background: #b81113;
+      border-color: #b81113;
+    }
+  }
 }
 
 .history-empty {
