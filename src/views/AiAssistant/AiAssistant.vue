@@ -812,7 +812,11 @@ export default {
     },
   },
   mounted() {
-    localStorage.removeItem('bmc-agent-url');
+    try {
+      localStorage.removeItem('bmc-agent-url');
+    } catch {
+      /* ignore restricted storage */
+    }
     this.restoreLocalSessions();
     this.loadProviders();
   },

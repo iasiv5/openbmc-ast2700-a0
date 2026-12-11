@@ -94,9 +94,12 @@ export function loadSessionsState(storage = getDefaultStorage()) {
       .filter(Boolean)
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, MAX_SESSIONS);
-    const activeId = sessions.some((s) => s.id === parsed.activeId)
-      ? parsed.activeId
-      : sessions[0]?.id || null;
+    const activeId =
+      parsed.activeId === null
+        ? null
+        : sessions.some((s) => s.id === parsed.activeId)
+          ? parsed.activeId
+          : sessions[0]?.id || null;
     return { version: 1, activeId, sessions };
   } catch {
     return empty;
@@ -120,9 +123,13 @@ export function saveSessionsState(state, storage = getDefaultStorage()) {
   }
 
   for (;;) {
-    const activeId = list.some((s) => s.id === state?.activeId)
-      ? state.activeId
-      : list[0]?.id || null;
+    const requestedActiveId = state?.activeId;
+    const activeId =
+      requestedActiveId === null
+        ? null
+        : list.some((s) => s.id === requestedActiveId)
+          ? requestedActiveId
+          : list[0]?.id || null;
     const payload = JSON.stringify({
       version: 1,
       activeId,
