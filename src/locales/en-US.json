@@ -1325,6 +1325,18 @@
     "quickPrompt3Title": "检查传感器与散热状态",
     "quickPrompt3Text": "检查 BMC 传感器与风扇相关服务状态，汇报是否有异常读数或告警",
     "quickPrompt4Title": "检查网络与 Redfish 服务",
-    "quickPrompt4Text": "检查 bmcweb 服务状态、网络接口配置与本机 Redfish 连通性"
+    "quickPrompt4Text": "检查 bmcweb 服务状态、网络接口配置与本机 Redfish 连通性",
+    "historyBtn": "历史会话",
+    "historyDrawerTitle": "本地历史会话",
+    "historyStorageNote": "仅存本机浏览器",
+    "historyQuotaWarn": "接近/已达 50 条上限，新建将自动清理最旧会话，重要记录请先导出。",
+    "historyEmpty": "暂无本地历史会话，发出第一条诊断指令后自动保存。",
+    "historyExportAll": "导出 JSON",
+    "historyExportMd": "导出 Markdown",
+    "historyDelete": "删除会话",
+    "historyClearAll": "清空全部",
+    "historyClearConfirm": "确认清空？",
+    "historyCancel": "取消",
+    "historyMsgCount": "条消息"
   }
 }

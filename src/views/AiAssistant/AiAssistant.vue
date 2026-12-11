@@ -2,19 +2,31 @@
   <div class="ai-console">
     <!-- 顶部紧凑工作栏 -->
     <header class="ai-topbar">
-      <button
-        type="button"
-        class="status-pill"
-        :title="$t('aiAssistant.providersBtn')"
-        @click="openDrawer"
-      >
-        <span
-          class="status-dot"
-          :class="hasConfiguredProvider ? 'is-ready' : 'is-idle'"
-        ></span>
-        <span class="status-pill-label">{{ activeSummary }}</span>
-        <icon-chevron-right class="status-pill-chevron" />
-      </button>
+      <div class="topbar-left">
+        <b-button
+          size="sm"
+          variant="outline-secondary"
+          class="action-btn"
+          @click="openHistory"
+        >
+          <icon-chat class="btn-icon" />
+          <span>{{ $t('aiAssistant.historyBtn') }}</span>
+          <span class="count-chip">{{ sessions.length }}</span>
+        </b-button>
+        <button
+          type="button"
+          class="status-pill"
+          :title="$t('aiAssistant.providersBtn')"
+          @click="openDrawer"
+        >
+          <span
+            class="status-dot"
+            :class="hasConfiguredProvider ? 'is-ready' : 'is-idle'"
+          ></span>
+          <span class="status-pill-label">{{ activeSummary }}</span>
+          <icon-chevron-right class="status-pill-chevron" />
+        </button>
+      </div>
 
       <div class="topbar-actions">
         <b-button
@@ -23,7 +35,7 @@
           variant="outline-secondary"
           class="action-btn"
           :disabled="busy"
-          @click="clearChat"
+          @click="startNewChat"
         >
           <icon-reset class="btn-icon" />
           <span>{{ $t('aiAssistant.newChat') }}</span>
@@ -42,6 +54,142 @@
         </b-button>
       </div>
     </header>
+
+    <!-- 左侧滑出抽屉：浏览器本地历史会话（最多 50 条，不落盘 BMC） -->
+    <b-sidebar
+      v-model="historyOpen"
+      left
+      shadow
+      backdrop
+      width="320px"
+      bg-variant="white"
+      text-variant="dark"
+      :title="$t('aiAssistant.historyDrawerTitle')"
+      sidebar-class="ai-history-drawer"
+    >
+      <div class="history-drawer-body">
+        <div class="quota-box" :class="{ 'is-warn': isNearQuota }">
+          <div class="quota-row">
+            <span>{{ $t('aiAssistant.historyStorageNote') }}</span>
+            <span class="quota-num"
+              >{{ sessions.length }} / {{ maxSessions }}</span
+            >
+          </div>
+          <div class="quota-track">
+            <div
+              class="quota-fill"
+              :style="{ width: quotaPercent + '%' }"
+            ></div>
+          </div>
+          <div v-if="isNearQuota" class="quota-warn-text">
+            {{ $t('aiAssistant.historyQuotaWarn') }}
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <b-button
+            size="sm"
+            variant="primary"
+            class="action-btn"
+            :disabled="busy"
+            @click="startNewChatFromDrawer"
+          >
+            <icon-add class="btn-icon" />
+            <span>{{ $t('aiAssistant.newChat') }}</span>
+          </b-button>
+          <b-button
+            size="sm"
+            variant="outline-secondary"
+            class="action-btn"
+            :disabled="sessions.length === 0"
+            @click="exportAllSessions"
+          >
+            <icon-download class="btn-icon" />
+            <span>{{ $t('aiAssistant.historyExportAll') }}</span>
+          </b-button>
+          <template v-if="sessions.length > 0">
+            <b-button
+              v-if="!confirmClearAll"
+              size="sm"
+              variant="outline-danger"
+              class="ml-auto"
+              :disabled="busy"
+              @click="confirmClearAll = true"
+            >
+              {{ $t('aiAssistant.historyClearAll') }}
+            </b-button>
+            <div v-else class="clear-confirm-group ml-auto">
+              <b-button
+                size="sm"
+                variant="danger"
+                :disabled="busy"
+                @click="clearAllSessions"
+              >
+                {{ $t('aiAssistant.historyClearConfirm') }}
+              </b-button>
+              <b-button
+                size="sm"
+                variant="outline-secondary"
+                @click="confirmClearAll = false"
+              >
+                {{ $t('aiAssistant.historyCancel') }}
+              </b-button>
+            </div>
+          </template>
+        </div>
+
+        <div v-if="sessions.length === 0" class="history-empty">
+          {{ $t('aiAssistant.historyEmpty') }}
+        </div>
+
+        <div v-else class="history-list">
+          <div
+            v-for="s in sessions"
+            :key="s.id"
+            class="history-item"
+            :class="{ 'is-active': s.id === activeSessionId }"
+          >
+            <button
+              type="button"
+              class="history-item-main"
+              :disabled="busy"
+              @click="selectSession(s)"
+            >
+              <div class="history-item-title">{{ s.title }}</div>
+              <div class="history-item-meta">
+                <span>{{ formatShortTime(s.updatedAt) }}</span>
+                <span>·</span>
+                <span
+                  >{{ s.messages.length }}
+                  {{ $t('aiAssistant.historyMsgCount') }}</span
+                >
+              </div>
+            </button>
+            <div class="history-item-actions">
+              <button
+                type="button"
+                class="mini-icon-btn"
+                :title="$t('aiAssistant.historyExportMd')"
+                :aria-label="$t('aiAssistant.historyExportMd')"
+                @click="exportSingleSession(s)"
+              >
+                <icon-download />
+              </button>
+              <button
+                type="button"
+                class="mini-icon-btn is-danger"
+                :disabled="busy"
+                :title="$t('aiAssistant.historyDelete')"
+                :aria-label="$t('aiAssistant.historyDelete')"
+                @click="removeSession(s)"
+              >
+                <icon-trash />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </b-sidebar>
 
     <!-- WebUI 会话过期横幅（按钮在左端，避开右侧 toast 堆栈） -->
     <div v-if="webuiSessionExpired" class="session-banner" role="alert">
@@ -509,7 +657,20 @@ import IconViewOff from '@carbon/icons-vue/es/view--off/16';
 import IconWarning from '@carbon/icons-vue/es/warning--filled/16';
 import IconTrash from '@carbon/icons-vue/es/trash-can/16';
 import IconChevronRight from '@carbon/icons-vue/es/chevron--right/16';
+import IconChat from '@carbon/icons-vue/es/chat/16';
+import IconDownload from '@carbon/icons-vue/es/download/16';
+import IconAdd from '@carbon/icons-vue/es/add/16';
 import { formatAssistantMessage, summarizeToolArgs } from './formatMessage';
+import {
+  MAX_SESSIONS,
+  WARN_THRESHOLD,
+  buildChatHistoryPayload,
+  createSession,
+  exportAllSessionsJson,
+  formatSessionAsMarkdown,
+  loadSessionsState,
+  saveSessionsState,
+} from './sessionStore';
 
 export default {
   name: 'AiAssistant',
@@ -526,6 +687,9 @@ export default {
     IconWarning,
     IconTrash,
     IconChevronRight,
+    IconChat,
+    IconDownload,
+    IconAdd,
   },
   data() {
     return {
@@ -537,6 +701,11 @@ export default {
       selectedProvider: '',
       selectedModel: '',
       drawerOpen: false,
+      historyOpen: false,
+      confirmClearAll: false,
+      sessions: [],
+      activeSessionId: null,
+      maxSessions: MAX_SESSIONS,
       editingId: '',
       form: {
         apiKey: '',
@@ -565,6 +734,15 @@ export default {
     },
     configuredCount() {
       return this.configuredProviders.length;
+    },
+    isNearQuota() {
+      return this.sessions.length >= WARN_THRESHOLD;
+    },
+    quotaPercent() {
+      return Math.min(
+        100,
+        Math.round((this.sessions.length / this.maxSessions) * 100),
+      );
     },
     hasConfiguredProvider() {
       return this.configuredCount > 0;
@@ -635,12 +813,105 @@ export default {
   },
   mounted() {
     localStorage.removeItem('bmc-agent-url');
+    this.restoreLocalSessions();
     this.loadProviders();
   },
   methods: {
     formatAssistantMessage,
     goLogin() {
       window.location.hash = '#/login';
+    },
+    openHistory() {
+      this.confirmClearAll = false;
+      this.historyOpen = true;
+    },
+    restoreLocalSessions() {
+      const state = loadSessionsState();
+      this.sessions = state.sessions;
+      this.activeSessionId = state.activeId;
+      const active = this.sessions.find((s) => s.id === this.activeSessionId);
+      this.messages = active ? active.messages.map((m) => ({ ...m })) : [];
+    },
+    persistSessions() {
+      const res = saveSessionsState({
+        activeId: this.activeSessionId,
+        sessions: this.sessions,
+      });
+      if (res.ok && Array.isArray(res.sessions)) {
+        this.sessions = res.sessions;
+        this.activeSessionId = res.activeId;
+      }
+    },
+    startNewChat() {
+      if (this.busy) return;
+      this.activeSessionId = null;
+      this.messages = [];
+      this.persistSessions();
+    },
+    startNewChatFromDrawer() {
+      this.startNewChat();
+      this.historyOpen = false;
+    },
+    selectSession(session) {
+      if (this.busy || !session) return;
+      this.activeSessionId = session.id;
+      this.messages = session.messages.map((m) => ({ ...m }));
+      this.persistSessions();
+      this.historyOpen = false;
+      this.scrollBottom();
+    },
+    removeSession(session) {
+      if (this.busy || !session) return;
+      this.sessions = this.sessions.filter((s) => s.id !== session.id);
+      if (this.activeSessionId === session.id) {
+        const next = this.sessions[0] || null;
+        this.activeSessionId = next ? next.id : null;
+        this.messages = next ? next.messages.map((m) => ({ ...m })) : [];
+      }
+      this.persistSessions();
+    },
+    clearAllSessions() {
+      if (this.busy) return;
+      this.sessions = [];
+      this.activeSessionId = null;
+      this.messages = [];
+      this.confirmClearAll = false;
+      this.persistSessions();
+    },
+    triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+    exportSingleSession(session) {
+      const safeName = (session.title || 'session')
+        .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '_')
+        .slice(0, 32);
+      this.triggerDownload(
+        `bmc-ai-${safeName}.md`,
+        formatSessionAsMarkdown(session),
+        'text/markdown;charset=utf-8',
+      );
+    },
+    exportAllSessions() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      this.triggerDownload(
+        `bmc-ai-sessions-${stamp}.json`,
+        exportAllSessionsJson(this.sessions),
+        'application/json;charset=utf-8',
+      );
+    },
+    formatShortTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     },
     openDrawer() {
       this.drawerOpen = true;
@@ -857,9 +1128,6 @@ export default {
         this.openDrawer();
       }
     },
-    clearChat() {
-      this.messages = [];
-    },
     async send() {
       const message = this.inputText.trim();
       if (!message || this.busy || this.webuiSessionExpired) return;
@@ -867,6 +1135,22 @@ export default {
         this.openDrawer();
         return;
       }
+
+      const history = buildChatHistoryPayload(this.messages);
+
+      let currentSession = this.sessions.find(
+        (s) => s.id === this.activeSessionId,
+      );
+      if (!currentSession) {
+        currentSession = createSession(
+          message,
+          this.selectedProvider,
+          this.selectedModel,
+        );
+        this.sessions = [currentSession, ...this.sessions];
+        this.activeSessionId = currentSession.id;
+      }
+
       this.inputText = '';
       this.busy = true;
       this.messages.push({ role: 'user', text: message });
@@ -875,9 +1159,16 @@ export default {
         text: '',
         tools: [],
         streaming: true,
+        isError: false,
       };
       this.messages.push(assistant);
+      currentSession.messages = this.messages;
+      currentSession.updatedAt = Date.now();
+      currentSession.provider = this.selectedProvider;
+      currentSession.model = this.selectedModel;
+      this.persistSessions();
       this.scrollBottom();
+
       try {
         const r = await this.apiFetch('/chat', {
           method: 'POST',
@@ -886,6 +1177,7 @@ export default {
             message,
             provider: this.selectedProvider,
             model: this.selectedModel || undefined,
+            history,
           }),
           signal: AbortSignal.timeout(300000),
         });
@@ -908,10 +1200,17 @@ export default {
           }
         }
       } catch (e) {
+        assistant.isError = true;
         assistant.text += `\n[连接错误] ${e.message}`;
       } finally {
         assistant.streaming = false;
         this.busy = false;
+        const target = this.sessions.find((s) => s.id === this.activeSessionId);
+        if (target) {
+          target.messages = this.messages;
+          target.updatedAt = Date.now();
+        }
+        this.persistSessions();
         this.scrollBottom();
       }
     },
@@ -946,6 +1245,7 @@ export default {
           last.isError = Boolean(data.isError);
         }
       } else if (event === 'error') {
+        assistant.isError = true;
         assistant.text += `\n[agent 错误] ${data.error}`;
       }
       this.scrollBottom();
@@ -986,12 +1286,217 @@ $warn-border: #efc100;
 /* 顶部工作栏 */
 .ai-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0 0.75rem;
   border-bottom: 1px solid $border-subtle;
   margin-bottom: 1rem;
+}
+
+.topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 左侧历史会话抽屉 */
+.history-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem 2rem;
+}
+
+.quota-box {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid $border-subtle;
+  border-radius: 6px;
+  background: $surface-subtle;
+  font-size: 0.78rem;
+  color: $ink-secondary;
+
+  &.is-warn {
+    border-color: $warn-border;
+    background: $warn-bg;
+    color: $ink-primary;
+  }
+}
+
+.quota-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.quota-num {
+  font-weight: 600;
+  color: $ink-primary;
+  font-variant-numeric: tabular-nums;
+}
+
+.quota-track {
+  height: 4px;
+  border-radius: 2px;
+  background: $border-strong;
+  overflow: hidden;
+}
+
+.quota-fill {
+  height: 100%;
+  background: $accent;
+  transition: width 160ms ease;
+
+  .quota-box.is-warn & {
+    background: #9a7400;
+  }
+}
+
+.quota-warn-text {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: $ink-primary;
+}
+
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.clear-confirm-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.history-empty {
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: $ink-secondary;
+  line-height: 1.5;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid $border-subtle;
+  border-radius: 6px;
+  background: $surface;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover {
+    border-color: $border-strong;
+    background: $surface-subtle;
+  }
+
+  &.is-active {
+    border-color: $accent;
+    background: $surface-subtle;
+  }
+}
+
+.history-item-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.55rem 0.5rem 0.7rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+    border-radius: 5px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.history-item-title {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: $ink-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+  font-size: 0.74rem;
+  color: $ink-secondary;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding-right: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mini-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $ink-secondary;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: $border-subtle;
+    color: $ink-primary;
+  }
+
+  &.is-danger:hover:not(:disabled) {
+    background: rgba(218, 20, 22, 0.1);
+    color: $err;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  svg {
+    fill: currentColor;
+  }
 }
 
 .status-pill {
