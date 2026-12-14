@@ -178,7 +178,7 @@
       <b-button
         size="sm"
         variant="primary"
-        class="flex-shrink-0"
+        class="flex-shrink-0 page-btn"
         @click="goLogin"
       >
         {{ $t('aiAssistant.relogin') }}
@@ -263,6 +263,7 @@
                   <b-button
                     size="sm"
                     variant="primary"
+                    class="page-btn"
                     :disabled="!form.apiKey.trim() || saving"
                     @click="saveProvider(p)"
                   >
@@ -391,6 +392,7 @@
                   <b-button
                     size="sm"
                     variant="primary"
+                    class="page-btn"
                     :disabled="
                       !form.baseUrl.trim() || !form.model.trim() || saving
                     "
@@ -406,6 +408,7 @@
                     v-if="p.authSource === 'stored credential'"
                     size="sm"
                     variant="outline-secondary"
+                    class="page-btn"
                     :disabled="saving"
                     @click="clearCustomKeyOnly(p)"
                   >
@@ -451,7 +454,12 @@
           class="setup-callout"
         >
           <span>{{ $t('aiAssistant.noProviderBanner') }}</span>
-          <b-button size="sm" variant="primary" @click="openDrawer">
+          <b-button
+            size="sm"
+            variant="primary"
+            class="page-btn"
+            @click="openDrawer"
+          >
             {{ $t('aiAssistant.openConfig') }}
           </b-button>
         </div>
@@ -1278,6 +1286,12 @@ $err: #da1416;
 $warn-bg: #fef7e0;
 $warn-border: #efc100;
 
+// 形状语言三档 token（6px 圆角家族 + 控件统一高 32px）
+$radius-control: 6px;
+$radius-container: 8px;
+$radius-bubble: 10px;
+$control-height: 32px;
+
 .ai-console {
   display: flex;
   flex-direction: column;
@@ -1318,7 +1332,7 @@ $warn-border: #efc100;
 .quota-box {
   padding: 0.6rem 0.75rem;
   border: 1px solid $border-subtle;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface-subtle;
   font-size: 0.78rem;
   color: $ink-secondary;
@@ -1345,7 +1359,7 @@ $warn-border: #efc100;
 
 .quota-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: $radius-control;
   background: $border-strong;
   overflow: hidden;
 }
@@ -1379,10 +1393,10 @@ $warn-border: #efc100;
   justify-content: center;
   gap: 0.4rem;
   width: 100%;
-  height: 36px;
+  height: $control-height;
   padding: 0 0.85rem;
   border: 1px solid $accent;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $accent;
   color: $surface;
   font-size: 0.86rem;
@@ -1423,7 +1437,7 @@ $warn-border: #efc100;
   gap: 0.3rem;
   padding: 0.25rem 0.45rem;
   border: none;
-  border-radius: 5px;
+  border-radius: $radius-control;
   background: transparent;
   color: $ink-secondary;
   font-size: 0.78rem;
@@ -1463,7 +1477,7 @@ $warn-border: #efc100;
 .confirm-pill {
   padding: 0.2rem 0.55rem;
   border: 1px solid $border-strong;
-  border-radius: 5px;
+  border-radius: $radius-control;
   background: $surface;
   color: $ink-primary;
   font-size: 0.75rem;
@@ -1508,7 +1522,7 @@ $warn-border: #efc100;
   align-items: center;
   gap: 0.25rem;
   border: 1px solid $border-subtle;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface;
   transition:
     border-color 160ms ease,
@@ -1537,7 +1551,7 @@ $warn-border: #efc100;
   &:focus-visible {
     outline: 2px solid $accent;
     outline-offset: -2px;
-    border-radius: 5px;
+    border-radius: $radius-control;
   }
 
   &:disabled {
@@ -1580,7 +1594,7 @@ $warn-border: #efc100;
   width: 26px;
   height: 26px;
   border: none;
-  border-radius: 4px;
+  border-radius: $radius-control;
   background: transparent;
   color: $ink-secondary;
   cursor: pointer;
@@ -1617,12 +1631,13 @@ $warn-border: #efc100;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.7rem;
+  height: $control-height;
+  padding: 0 0.7rem;
   border: 1px solid $border-strong;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface;
   color: $ink-primary;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -1678,10 +1693,10 @@ $warn-border: #efc100;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  height: 32px;
+  height: $control-height;
   padding: 0 0.65rem;
   border: 1px solid $border-strong;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface;
   color: $ink-primary;
   font-size: 0.83rem;
@@ -1715,7 +1730,7 @@ $warn-border: #efc100;
 .count-chip {
   display: inline-block;
   padding: 0 0.35rem;
-  border-radius: 4px;
+  border-radius: $radius-control;
   background: $surface-subtle;
   color: $ink-secondary;
   font-size: 0.75rem;
@@ -1730,7 +1745,7 @@ $warn-border: #efc100;
   padding: 0.6rem 0.9rem;
   margin-bottom: 1rem;
   border: 1px solid $warn-border;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $warn-bg;
   color: $ink-primary;
   font-size: 0.875rem;
@@ -1775,7 +1790,7 @@ $warn-border: #efc100;
 
 .provider-item {
   border: 1px solid $border-subtle;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface;
   transition: border-color 160ms ease;
 
@@ -1876,7 +1891,7 @@ $warn-border: #efc100;
   background: transparent;
   color: $ink-secondary;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: $radius-control;
 
   &:hover {
     color: $ink-primary;
@@ -1900,6 +1915,7 @@ $warn-border: #efc100;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  border-radius: $radius-control;
 }
 
 .form-feedback {
@@ -1960,7 +1976,7 @@ $warn-border: #efc100;
   padding: 0.65rem 0.85rem;
   margin-bottom: 1rem;
   border: 1px solid $border-strong;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface-subtle;
   font-size: 0.85rem;
   color: $ink-primary;
@@ -1970,7 +1986,7 @@ $warn-border: #efc100;
 .composer {
   width: 100%;
   border: 1px solid $border-strong;
-  border-radius: 8px;
+  border-radius: $radius-container;
   padding: 0.7rem 0.85rem 0.65rem;
   background: $surface;
   box-shadow: 0 2px 8px rgba(22, 22, 22, 0.05);
@@ -2010,6 +2026,48 @@ $warn-border: #efc100;
   border-top: 1px solid $border-subtle;
 }
 
+.sel-provider,
+.sel-model {
+  height: $control-height;
+  padding: 0 2.25rem 0 0.7rem;
+  border: 1px solid $border-strong !important; // 压过 _forms.scss:21-26
+  border-radius: $radius-control;
+  background-color: $surface !important;
+  color: $ink-primary !important; // 压过 _forms.scss:54 无条件 color !important
+  font-size: 0.83rem; // 全局 font-size 无 !important，scoped 特异性胜出
+  font-weight: 400;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+  // 替换 bootstrap 默认黑色箭头为 $ink-secondary（#525252）色箭头（data-uri svg，右 0.7rem 居中，no-repeat）
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23525252' d='M3 4.5 6 7.5 9 4.5' stroke='%23525252' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  appearance: none;
+
+  &:hover:not(:disabled) {
+    border-color: $accent !important;
+    background-color: $surface-subtle !important;
+  }
+
+  &:active {
+    border: 1px solid $accent !important; // 对等压制 _forms.scss:27-30（$primary 同为 #2d60e5，显式化消除级联顺序歧义）
+  }
+
+  &:focus {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+    box-shadow: none !important; // 压掉全局 inset 双环
+    background-color: $surface !important;
+  }
+
+  &:disabled {
+    border-color: $border-subtle !important;
+    background-color: $surface-subtle !important;
+    color: $ink-secondary !important; // 压过 :54 基础态 !important，否则禁用文字仍为深色 #161616
+  }
+}
+
 .sel-provider {
   max-width: 220px;
 }
@@ -2024,6 +2082,13 @@ $warn-border: #efc100;
   gap: 0.35rem;
   min-width: 78px;
   justify-content: center;
+  height: $control-height;
+  border-radius: $radius-control;
+  font-size: 0.83rem;
+}
+
+.page-btn {
+  border-radius: $radius-control;
 }
 
 /* 4 个 BMC 快捷诊断入口 */
@@ -2044,7 +2109,7 @@ $warn-border: #efc100;
   gap: 0.2rem;
   padding: 0.7rem 0.85rem;
   border: 1px solid $border-subtle;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface;
   text-align: left;
   cursor: pointer;
@@ -2116,7 +2181,7 @@ $warn-border: #efc100;
   max-width: 78%;
   padding: 0.65rem 0.9rem;
   border: 1px solid $border-subtle;
-  border-radius: 10px;
+  border-radius: $radius-bubble;
   background: $surface-subtle;
   color: $ink-primary;
   font-size: 0.93rem;
@@ -2140,7 +2205,7 @@ $warn-border: #efc100;
 
 .tool-card {
   border: 1px solid $border-subtle;
-  border-radius: 6px;
+  border-radius: $radius-control;
   background: $surface-subtle;
   font-size: 0.8rem;
 
@@ -2268,7 +2333,7 @@ $warn-border: #efc100;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.85em;
     padding: 0.08rem 0.32rem;
-    border-radius: 4px;
+    border-radius: $radius-control;
     background: $surface-subtle;
     border: 1px solid $border-subtle;
     color: $ink-primary;
@@ -2278,7 +2343,7 @@ $warn-border: #efc100;
     margin: 0.55rem 0;
     padding: 0.7rem 0.85rem;
     border: 1px solid $border-subtle;
-    border-radius: 6px;
+    border-radius: $radius-control;
     background: $surface-subtle;
     overflow-x: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
